@@ -1,0 +1,57 @@
+from pydantic_settings import BaseSettings
+from pydantic import Field
+from functools import lru_cache
+
+
+class Settings(BaseSettings):
+    # Database
+    database_host: str = "localhost"
+    database_port: int = 5432
+    database_name: str = "allianceSeeds"
+    database_username: str = "allianceSeeds_admin"
+    database_password: str = ""
+
+    # Email
+    email_host_server: str = "smtp.sportvest.co.za"
+    email_host_port: int = 587
+    email_host_user: str = ""
+    email_host_password: str = ""
+    admin_email: str = ""
+    backup_admin_email: str = ""
+    admin_cell: str = ""
+
+    # Keycloak / JWT
+    # Note: the .env file uses 'keycloack' (typo from original project) — aliased here
+    keycloak_issuer_uri: str = Field("", alias="keycloack_issuer_uri")
+    keycloak_jwk_set_uri: str = Field("", alias="keycloack_jwk_set_uri")
+    keycloak_secret: str = ""
+    keycloak_resource_id: str = "allianceseeds"
+
+    # Media / file storage
+    media_root: str = "/media"                      # absolute path on disk where files are saved
+    media_base_url: str = "http://localhost/media"  # base URL nginx serves media from
+
+    # Server
+    server_port: int = 9090
+
+    @property
+    def database_url(self) -> str:
+        return (
+            f"postgresql://{self.database_username}:{self.database_password}"
+            f"@{self.database_host}:{self.database_port}/{self.database_name}"
+        )
+
+    class Config:
+        env_file = ".env"
+        env_file_encoding = "utf-8"
+        populate_by_name = True     # allow both the alias and the field name to work
+        extra = "ignore"            # silently ignore any extra env vars not defined above
+
+
+@lru_cache()
+def get_settings() -> Settings:
+    """
+    Returns a cached instance of Settings.
+    Use as a FastAPI dependency: settings: Settings = Depends(get_settings)
+    """
+    return Settings()

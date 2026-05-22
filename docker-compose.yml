@@ -1,0 +1,56 @@
+version: '3.5'
+
+networks:
+  codesmith-network:
+    name: codesmith
+
+volumes:
+  allianceSeeds_postgres_data:
+  codesmith-pgadmin-data:
+  media_data:                   # shared volume between nginx and fastapi
+
+services:
+
+  allianceSeeds-db:
+    container_name: allianceSeeds-db
+    hostname: allianceSeeds-db
+    image: postgres:14-alpine
+    restart: unless-stopped
+    networks:
+      - codesmith-network
+    ports:
+      - "5432:5432"
+    volumes:
+      - allianceSeeds_postgres_data:/var/lib/postgresql/data
+    environment:
+      POSTGRES_DB: ${DATABASE_NAME}
+      POSTGRES_USER: ${DATABASE_USERNAME}
+      POSTGRES_PASSWORD: ${DATABASE_PASSWORD}
+
+#  pgadmin:
+#    container_name: codesmith-pgadmin
+#    hostname: pgadmin
+#    image: dpage/pgadmin4
+#    restart: unless-stopped
+#    networks:
+#      - codesmith-network
+#    ports:
+#      - "8889:80"
+#    environment:
+#      PGADMIN_DEFAULT_EMAIL: ${PGADMIN_DEFAULT_EMAIL}
+#      PGADMIN_DEFAULT_PASSWORD: ${PGADMIN_DEFAULT_PASSWORD}
+#    volumes:
+#      - codesmith-pgadmin-data:/var/lib/pgadmin
+
+  nginx:
+    container_name: codesmith-nginx
+    hostname: nginx
+    image: nginx:alpine
+    restart: unless-stopped
+    networks:
+      - codesmith-network
+    ports:
+      - "8080:80"
+    volumes:
+      - ./infra/nginx/nginx.conf:/etc/nginx/conf.d/default.conf  # mount our config
+      - ./media:/media
