@@ -27,21 +27,6 @@ services:
       POSTGRES_USER: ${DATABASE_USERNAME}
       POSTGRES_PASSWORD: ${DATABASE_PASSWORD}
 
-#  pgadmin:
-#    container_name: codesmith-pgadmin
-#    hostname: pgadmin
-#    image: dpage/pgadmin4
-#    restart: unless-stopped
-#    networks:
-#      - codesmith-network
-#    ports:
-#      - "8889:80"
-#    environment:
-#      PGADMIN_DEFAULT_EMAIL: ${PGADMIN_DEFAULT_EMAIL}
-#      PGADMIN_DEFAULT_PASSWORD: ${PGADMIN_DEFAULT_PASSWORD}
-#    volumes:
-#      - codesmith-pgadmin-data:/var/lib/pgadmin
-
   nginx:
     container_name: codesmith-nginx
     hostname: nginx
