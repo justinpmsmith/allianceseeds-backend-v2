@@ -149,9 +149,9 @@ class PendingSaleHandler:
     def _send_purchase_confirmation(
         self, pending_sale: PendingSale, products: list[Product]
     ) -> bool:
-        recipients = [self.settings.admin_email, self.settings.backup_admin_email]
+        recipients = self.settings.admin_email_list
         if pending_sale.email:
-            recipients.append(pending_sale.email)
+            recipients = recipients + [pending_sale.email]
 
         subject = "SportVest Purchase Confirmation"
 
@@ -186,7 +186,7 @@ class PendingSaleHandler:
         body_lines += [
             "",
             "If you have any queries please contact us at:",
-            f"Email: {self.settings.admin_email}",
+            f"Email: {self.settings.admin_emails.split(',')[0].strip()}",
             f"Cell: {self.settings.admin_cell}",
             "",
             "Thank you for your support",

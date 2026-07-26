@@ -249,9 +249,9 @@ class ProductHandler:
     def _send_purchase_confirmation(
         self, request: ProductsSoldRequest, products: list[Product]
     ) -> bool:
-        recipients = [self.settings.admin_email, self.settings.backup_admin_email]
+        recipients = self.settings.admin_email_list
         if request.email:
-            recipients.append(request.email)
+            recipients = recipients + [request.email]
 
         subject = "SportVest Purchase Confirmation"
 
@@ -286,7 +286,7 @@ class ProductHandler:
         body_lines += [
             "",
             "If you have any queries please contact us at:",
-            f"Email: {self.settings.admin_email}",
+            f"Email: {self.settings.admin_emails.split(',')[0].strip()}",
             f"Cell: {self.settings.admin_cell}",
             "",
             "Thank you for your support",

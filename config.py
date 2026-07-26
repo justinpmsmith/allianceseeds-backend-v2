@@ -16,9 +16,15 @@ class Settings(BaseSettings):
     email_host_port: int = 587
     email_host_user: str = ""
     email_host_password: str = ""
-    admin_email: str = ""
-    backup_admin_email: str = ""
+    # Comma-separated list of admin email recipients
+    # e.g. ADMIN_EMAILS=info@domain.co.za,backup@domain.co.za,someone@gmail.com
+    admin_emails: str = ""
     admin_cell: str = ""
+
+    @property
+    def admin_email_list(self) -> list[str]:
+        """Returns admin_emails as a list, splitting on commas and stripping whitespace."""
+        return [e.strip() for e in self.admin_emails.split(",") if e.strip()]
 
     # Keycloak / JWT
     # Note: the .env file uses 'keycloack' (typo from original project) — aliased here

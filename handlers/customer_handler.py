@@ -34,7 +34,7 @@ class CustomerHandler:
             f"Message: {message}",
         ])
 
-        recipients = [self.settings.admin_email, self.settings.backup_admin_email]
+        recipients = self.settings.admin_email_list
         sent = self.email_service.send_email(recipients, subject, body)
         return success_response() if sent else error_response("Failed to send message")
 
@@ -63,7 +63,7 @@ class CustomerHandler:
             f"Description: {description}",
         ])
 
-        recipients = [self.settings.admin_email, self.settings.backup_admin_email]
+        recipients = self.settings.admin_email_list
 
         # Write base64 images to temp files for email attachment
         temp_files = []
