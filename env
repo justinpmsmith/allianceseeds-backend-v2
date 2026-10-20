@@ -1,0 +1,49 @@
+SERVER_PORT=5000
+
+#DATABASE_HOST=allianceSeeds-db
+DATABASE_HOST=localhost
+DATABASE_PORT=5432
+#DATABASE_NAME=toolbox
+DATABASE_NAME=allianceSeeds
+DATABASE_USERNAME=allianceSeeds_admin
+DATABASE_PASSWORD=T00l8ox4
+OTP_TTL_MIN=60
+
+#postgres variables
+POSTGRES_PASSWORD=T00l8ox4
+POSTGRES_USER=allianceSeeds_admin #postgres
+POSTGRES_DB=allianceSeeds
+
+# media server
+MEDIA_BASE_URL=http://localhost:8080/media
+MEDIA_ROOT=C:\pHome\Projects\allianceSeeds\allianceseeds-backend-v2\media
+
+#pgadmin
+PGADMIN_DEFAULT_EMAIL=justinpmsmith@outlook.com
+PGADMIN_DEFAULT_PASSWORD=justin.smith
+
+#keyclaok
+#KEYCLOACK_ISSUER_URI=https://keycloack.code-smith.co.za/auth/realms/codesmith
+#KEYCLOACK_JWK_SET_URI=https://keycloack.code-smith.co.za/auth/realms/codesmith/protocol/openid-connect/certs
+
+KEYCLOACK_ISSUER_URI=https://keycloack.code-smith.co.za/auth/realms/codesmith
+KEYCLOACK_JWK_SET_URI=https://keycloack.code-smith.co.za/auth/realms/codesmith/protocol/openid-connect/certs
+KEYCLOAK_SECRET=3ce609d6-2acf-4fc6-8285-029395ed41b4
+
+#ADMIN_EMAIL=cnel@sportvest.co.za
+#BACKUP_ADMIN_EMAIL=cherise.nel22@gmail.com
+
+
+#sportvest host email
+#EMAIL_HOST_USER=cnel@sportvest.co.za
+#EMAIL_HOST_SERVER=smtp.sportvest.co.za
+#EMAIL_HOST_PASSWORD=efq4Fk@a$8x8hd
+#ADMIN_CELL=0845073080
+#ADMIN_EMAILS=justinpmsmith@outlook.com,cherise.nel22@gmail.com
+
+# alliance seeds host email
+EMAIL_HOST_USER=info@allianceseeds.co.za
+EMAIL_HOST_SERVER=smtp.allianceseeds.co.za
+EMAIL_HOST_PASSWORD=jcWtxU5HwrqxgC9G
+ADMIN_CELL=013 750 0575
+ADMIN_EMAILS=justinpmsmith@outlook.com

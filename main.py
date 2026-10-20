@@ -3,7 +3,7 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from database import engine, Base
+from database import Base  # noqa: F401  (models registered for Alembic metadata)
 from config import get_settings
 from routers import (
     products_router,
@@ -31,10 +31,10 @@ logger = logging.getLogger(__name__)
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    # Startup — create all tables if they don't exist
-    logger.info("Starting up — creating database tables if needed...")
-    Base.metadata.create_all(bind=engine)
-    logger.info("Database ready.")
+    # Startup
+    # NOTE: schema is managed by Alembic (migrations/), NOT create_all.
+    # Deployments must run `alembic upgrade head` before starting the app.
+    logger.info("Starting up.")
     yield
     # Shutdown
     logger.info("Shutting down.")

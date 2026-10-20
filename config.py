@@ -42,8 +42,10 @@ class Settings(BaseSettings):
 
     @property
     def database_url(self) -> str:
+        # Explicit psycopg2 driver: SQLAlchemy >= 2.1 defaults plain
+        # postgresql:// URLs to psycopg3, but this project ships psycopg2.
         return (
-            f"postgresql://{self.database_username}:{self.database_password}"
+            f"postgresql+psycopg2://{self.database_username}:{self.database_password}"
             f"@{self.database_host}:{self.database_port}/{self.database_name}"
         )
 
