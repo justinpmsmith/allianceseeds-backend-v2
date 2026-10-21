@@ -1,0 +1,19 @@
+# VCS / IDE
+.git
+.idea
+
+# Python
+.venv
+__pycache__
+*.pyc
+
+# Secrets and machine-specific config (injected via compose env instead)
+.env
+env
+
+# Generated / large content (mounted as a volume, never baked into the image)
+media
+migrations/dumps
+logs
+service_logs
+out

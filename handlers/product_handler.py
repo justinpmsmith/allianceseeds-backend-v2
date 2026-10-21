@@ -7,7 +7,7 @@ from repositories.product_repo import ProductRepo
 from repositories.sold_product_repo import SoldProductRepo
 from domain.entities.product import Product
 from domain.entities.sold_product import SoldProduct
-from domain.schemas.product import ProductCreate, ProductUpdate, ProductsSoldRequest
+from domain.schemas.product import ProductCreate, ProductUpdate
 from domain.schemas.response import ApiResponse, success_response, error_response
 from services.email_service import EmailService
 from services.media_service import MediaService
@@ -60,6 +60,7 @@ class ProductHandler:
             "customerName": sold.customer_name,
             "customerEmail": sold.customer_email,
             "customerAddress": sold.customer_address,
+            "customerPostal": sold.customer_postal,
         }
 
     # ------------------------------------------------------------------
@@ -204,104 +205,3 @@ class ProductHandler:
         if not sold:
             return error_response(f"Sold product with id {id} not found")
         return success_response(self._build_sold_product_response(sold))
-
-    def handle_products_sold(self, request: ProductsSoldRequest) -> ApiResponse:
-        products = self.product_repo.get_by_prod_codes(request.prodCodes)
-
-        to_delete = [p for p in products if p.quantity <= 1]
-        to_update = [p for p in products if p.quantity > 1]
-
-        for product in to_update:
-            product.quantity -= 1
-
-        if to_delete:
-            self.product_repo.delete_many(to_delete)
-        if to_update:
-            for product in to_update:
-                self.product_repo.update(product)
-
-        self._record_sold_products(request, products)
-        email_sent = self._send_purchase_confirmation(request, products)
-
-        return success_response() if email_sent else error_response("Sale recorded but confirmation email failed to send")
-
-    def _record_sold_products(
-        self, request: ProductsSoldRequest, products: list[Product]
-    ) -> None:
-        sold_products = [
-            SoldProduct(
-                prod_code=p.prod_code,
-                category=p.category,
-                name=p.name,
-                photos=p.photos,
-                price=p.price,
-                document=p.document,
-                info=p.info,
-                quantity=1,
-                customer_name=request.name,
-                customer_email=request.email or "NA",
-                customer_address=request.address or "NA",
-            )
-            for p in products
-        ]
-        self.sold_product_repo.create_many(sold_products)
-
-    def _send_purchase_confirmation(
-        self, request: ProductsSoldRequest, products: list[Product]
-    ) -> bool:
-        recipients = self.settings.admin_email_list
-        if request.email:
-            recipients = recipients + [request.email]
-
-        subject = "SportVest Purchase Confirmation"
-
-        body_lines = [
-            f"Dear {request.name},",
-            "",
-            "Thank you for your purchase.",
-            "",
-        ]
-
-        if request.address:
-            body_lines += [
-                "If you have chosen to collect your order we will be in contact shortly; "
-                "otherwise you can expect your order in 2-5 working days.",
-                f"Location: {request.address}",
-            ]
-            if request.cell:
-                body_lines.append(f"Contact Cell: {request.cell}")
-            if request.email:
-                body_lines.append(f"Contact Email: {request.email}")
-            body_lines.append("")
-
-        body_lines.append("Items purchased:")
-        for p in products:
-            body_lines.append(f"  - {p.name}: R{p.price:.2f}")
-
-        shipping = request.shipping_fee or 0
-        body_lines.append(f"\nShipping fee: R{float(shipping):.2f}")
-        if request.totalPrice:
-            body_lines.append(f"Total: R{request.totalPrice:.2f}")
-
-        body_lines += [
-            "",
-            "If you have any queries please contact us at:",
-            f"Email: {self.settings.admin_emails.split(',')[0].strip()}",
-            f"Cell: {self.settings.admin_cell}",
-            "",
-            "Thank you for your support",
-        ]
-
-        body = "\n".join(body_lines)
-
-        attachment_paths = []
-        for p in products:
-            abs_paths = self.media_service.get_abs_paths_from_json(p.photos)
-            if abs_paths:
-                attachment_paths.append(abs_paths[0])
-
-        if attachment_paths:
-            return self.email_service.send_email_with_attachments(
-                recipients, subject, body, attachment_paths
-            )
-        return self.email_service.send_email(recipients, subject, body)

@@ -24,3 +24,4 @@ class SoldProduct(Base):
     customer_name = Column(String, nullable=False)
     customer_email = Column(String, nullable=True)
     customer_address = Column(Text, nullable=True)
+    customer_postal = Column(String, nullable=True)

@@ -48,7 +48,7 @@ settings = get_settings()
 
 app = FastAPI(
     title="AllianceSeeds API",
-    version="2.0.0",
+    version="3.0.1",
     description="AllianceSeeds backend — FastAPI rewrite of the original Spring Boot service.",
     root_path="/api/v1",        # all routes are served under /api/v1/
     lifespan=lifespan,

@@ -37,6 +37,7 @@ class PendingSaleHandler:
             prod_codes=json.dumps(data.prodCodes),
             name=data.name,
             address=data.address,
+            postal=data.postal,
             total_price=data.totalPrice,
             shipping_fee=data.shipping_fee,
             email=data.email,
@@ -63,6 +64,7 @@ class PendingSaleHandler:
                 "name": ps.name,
                 "prodCodes": json.loads(ps.prod_codes) if ps.prod_codes else [],
                 "address": ps.address,
+                "postal": ps.postal,
                 "totalPrice": ps.total_price,
                 "shipping_fee": ps.shipping_fee,
                 "email": ps.email,
@@ -141,6 +143,7 @@ class PendingSaleHandler:
                 customer_name=pending_sale.name,
                 customer_email=pending_sale.email or "NA",
                 customer_address=pending_sale.address or "NA",
+                customer_postal=pending_sale.postal or "NA",
             )
             for p in products
         ]
@@ -168,6 +171,8 @@ class PendingSaleHandler:
                 "otherwise you can expect your order in 2-5 working days.",
                 f"Location: {pending_sale.address}",
             ]
+            if pending_sale.postal and pending_sale.postal != "NA":
+                body_lines.append(f"Town: {pending_sale.postal}")
             if pending_sale.cell:
                 body_lines.append(f"Contact Cell: {pending_sale.cell}")
             if pending_sale.email:

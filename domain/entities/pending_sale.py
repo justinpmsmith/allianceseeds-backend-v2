@@ -16,6 +16,7 @@ class PendingSale(Base):
 
     name = Column(String, nullable=False)
     address = Column(Text, nullable=True)
+    postal = Column(String, nullable=True)
     total_price = Column(Float, nullable=True)
     shipping_fee = Column(Integer, nullable=True)
     email = Column(String, nullable=True)

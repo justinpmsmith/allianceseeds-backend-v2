@@ -6,7 +6,7 @@ from typing import Optional
 
 from dependencies import get_db, require_admin
 from handlers.product_handler import ProductHandler
-from domain.schemas.product import ProductCreate, ProductUpdate, ProductsSoldRequest
+from domain.schemas.product import ProductCreate, ProductUpdate
 from domain.schemas.response import ApiResponse
 from config import get_settings, Settings
 
@@ -140,11 +140,3 @@ def get_category_prod_codes(
     handler: ProductHandler = Depends(get_handler),
 ) -> ApiResponse:
     return handler.get_category_prod_codes(category)
-
-
-@router.post("/client/productsSold")
-def products_sold(
-    request: ProductsSoldRequest,
-    handler: ProductHandler = Depends(get_handler),
-) -> ApiResponse:
-    return handler.handle_products_sold(request)

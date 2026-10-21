@@ -1,10 +1,10 @@
-"""Post-migration verification for 0001_legacy_to_v2.
+"""Post-migration verification for 0001_legacy_to_v3.
 
 Usage (repo root):
     python scripts/verify.py
 
 Checks:
-  1. v2 tables + alembic_version exist; legacy tables (article/brochure/
+  1. v3 tables + alembic_version exist; legacy tables (article/brochure/
      flyway_schema_history) are gone.
   2. No base64 data remains in media columns.
   3. Every stored media path resolves to an existing file under MEDIA_ROOT.

@@ -1,14 +1,14 @@
 # Migrations (Alembic)
 
-Schema migrations for online-store-backend-v2. Alembic is the single source of
+Schema migrations. Alembic is the single source of
 schema truth — `Base.metadata.create_all` has been removed from app startup, so
 **always run `alembic upgrade head` before starting the backend** (locally and
 in deployment).
 
 ## Revisions
 
-### 0001_legacy_to_v2
-One-off migration that turns a legacy (Spring Boot) database into the v2 schema
+### 0001_legacy_to_v3
+One-off migration that turns a legacy (Spring Boot) database into the v3 schema
 and decodes all embedded base64 media into real files served by nginx.
 
 What it does against a legacy snapshot:
@@ -29,7 +29,7 @@ It is calibrated against the production snapshot
 types differ only in width (`bigint` vs `Integer`, `real` vs `Float`) which is
 compatible — left untouched.
 
-On an **empty** database the same revision simply creates the v2 schema from
+On an **empty** database the same revision simply creates the v3 schema from
 the SQLAlchemy metadata.
 
 The migration is **idempotent**: rows already holding media paths are skipped,
@@ -39,7 +39,7 @@ a backup instead.
 ## Local workflow (test on a snapshot)
 
 ```bash
-# 1. make sure the postgres container is up (repo root of backend v2)
+# 1. make sure the postgres container is up (repo root of backend v3)
 docker compose up -d
 
 # 2. restore a snapshot into a scratch database (dump files live in migrations/dumps/)
@@ -64,7 +64,7 @@ reference.
    `alembic upgrade head` with the **production** `.env` (its `MEDIA_ROOT` must
    point at the live nginx media volume so decoded files land where nginx
    serves them).
-4. Verify, then switch the services over to v2.
+4. Verify, then switch the services over to v3.
 
 ## Notes
 

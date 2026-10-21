@@ -167,7 +167,6 @@ http(s)://yourdomain.com/media/categories/{categoryName}.jpg
 | GET | `/api/v1/client/getProductByProdCode` | Public |
 | GET | `/api/v1/client/getProductsByCategory` | Public |
 | GET | `/api/v1/client/getCategoryProdCodes` | Public |
-| POST | `/api/v1/client/productsSold` | Public |
 
 ### Categories
 | Method | Path | Access |
@@ -239,4 +238,32 @@ All config lives in `.env` in the project root. See `.env.example` for all requi
 
 ## Docker (Production)
 
-Once development is complete the FastAPI app is containerised and added to docker-compose alongside the infrastructure services. All services sit behind Nginx which handles SSL termination, proxies `/api/v1/` to FastAPI, and serves `/media/` as static files.
+The backend is containerised and runs in `docker-compose.yml` alongside the db and nginx (media) services. On startup the container runs `alembic upgrade head` before starting uvicorn — a no-op when the schema is already current, so restarts are safe. The db container must be healthy first (built-in `pg_isready` healthcheck gates the backend).
+
+Deployment workflow (build locally, ship images):
+
+```bash
+# 1. build + tag the image (docker-compose.yml pins the tag, e.g. allianceseeds-api:3.0.2)
+# NOTE for cross-arch exports (Mac -> amd64 VPS):
+#   docker buildx build --platform linux/amd64 -t allianceseeds-api:3.0.2 --load .
+#   docker save allianceseeds-api:3.0.2 | gzip > allianceseeds-api_3.0.2.tar.gz
+docker compose build
+
+# 2. export for the VPS
+docker save allianceseeds-api:3.0.2 | gzip > allianceseeds-api_3.0.2.tar.gz
+
+# 3. on the VPS: load, then compose up with the VPS compose file (backend/db first —
+#    this compose file creates the shared 'codesmith' network the other services join)
+docker load < allianceseeds-api.tar.gz
+docker compose up -d
+```
+
+Environment on the VPS is provided by the VPS compose file (`DATABASE_HOST=<db container>`,
+`MEDIA_ROOT=/media`, plus the usual secrets). `MEDIA_ROOT` must point at the same
+location nginx mounts so decoded/uploaded media files are served.
+
+Verify after deploy:
+
+```bash
+docker compose run --rm allianceSeeds-api python scripts/verify.py
+```

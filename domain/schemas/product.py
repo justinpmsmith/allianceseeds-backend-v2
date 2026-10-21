@@ -38,14 +38,3 @@ class ProductResponse(BaseModel):
 
     class Config:
         from_attributes = True
-
-
-class ProductsSoldRequest(BaseModel):
-    """Sent by the client when a direct purchase is made (non-PayFast flow)."""
-    name: str
-    address: Optional[str] = None
-    totalPrice: float
-    shipping_fee: Optional[int] = None
-    prodCodes: list[str]
-    email: Optional[str] = None
-    cell: Optional[str] = None

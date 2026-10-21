@@ -9,6 +9,7 @@ class PendingSaleCreate(BaseModel):
     prodCodes: list[str]
     name: str
     address: Optional[str] = None
+    postal: Optional[str] = None
     totalPrice: Optional[float] = None
     shipping_fee: Optional[int] = None
     email: Optional[str] = None
@@ -33,6 +34,7 @@ class PendingSaleResponse(BaseModel):
     prodCodes: str
     name: str
     address: Optional[str] = None
+    postal: Optional[str] = None
     totalPrice: Optional[float] = None
     shipping_fee: Optional[int] = None
     email: Optional[str] = None

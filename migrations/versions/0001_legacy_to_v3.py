@@ -1,4 +1,4 @@
-"""Legacy (Spring Boot) -> v2 (FastAPI): decode media, align data, drop dead tables.
+"""Legacy (Spring Boot) -> v3 (FastAPI): decode media, align data, drop dead tables.
 
 Calibrated against the production snapshot db_backps/allianceSeeds_20261020.dump:
 
@@ -208,10 +208,10 @@ def upgrade() -> None:
     bind = op.get_bind()
 
     # ---------------------------------------------------------------
-    # Path A: fresh / empty database -> create the v2 schema directly
+    # Path A: fresh / empty database -> create the v3 schema directly
     # ---------------------------------------------------------------
     if not _table_exists(bind, "product"):
-        log.info("No legacy tables found — creating v2 schema from metadata.")
+        log.info("No legacy tables found — creating v3 schema from metadata.")
         Base.metadata.create_all(bind)
         return
 
@@ -292,12 +292,12 @@ def upgrade() -> None:
             log.info(f"  dropping {table} ({n} rows)")
             op.execute(f'DROP TABLE IF EXISTS "{table}"')
 
-    log.info("Legacy -> v2 transform complete.")
+    log.info("Legacy -> v3 transform complete.")
 
 
 def downgrade() -> None:
     # Not reversible: decoded media files cannot be re-embedded as base64.
     raise NotImplementedError(
-        "0001_legacy_to_v2 is not reversible. Restore the pre-migration "
+        "0001_legacy_to_v3 is not reversible. Restore the pre-migration "
         "database backup instead."
     )
